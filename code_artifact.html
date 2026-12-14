@@ -1,0 +1,1721 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- Invisible zero-width space title & 1x1 transparent PNG icon for complete tab discretion -->
+    <title>&#8203;</title>
+    <link rel="icon" type="image/png" href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNkYAAAAAYAAjCB0C8AAAAASUVORK5CYII=">
+    
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter & JetBrains Mono -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+    
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', '-apple-system', 'BlinkMacSystemFont', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        canvas: '#0B0C0E',
+                        surface: '#13151A',
+                        surfaceElevated: '#191C23',
+                        ink: '#F3F4F6',
+                        muted: '#8A93A2',
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #0B0C0E;
+            color: #F3F4F6;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+            overflow-x: hidden;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Crisp 1px architectural surface styling */
+        .card {
+            background-color: #13151A;
+            border: 1px solid #1F232D;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.4);
+        }
+
+        .card-subtle {
+            background-color: #0F1115;
+            border: 1px solid #1A1E27;
+        }
+
+        .card-amber {
+            background: linear-gradient(180deg, rgba(245, 158, 11, 0.08) 0%, #13151A 100%);
+            border: 1px solid rgba(245, 158, 11, 0.35);
+        }
+
+        .tabular {
+            font-variant-numeric: tabular-nums;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 5px;
+            height: 5px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #232732;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #323846;
+        }
+
+        /* Breathing circle for urge management */
+        @keyframes slowBreathe {
+            0%, 100% { transform: scale(1); opacity: 0.35; }
+            45% { transform: scale(1.55); opacity: 0.85; }
+            55% { transform: scale(1.55); opacity: 0.85; }
+        }
+        .breathe-ring {
+            animation: slowBreathe 9s infinite ease-in-out;
+        }
+    </style>
+</head>
+<body class="min-h-screen selection:bg-emerald-500/25 selection:text-emerald-200">
+
+    <!-- Main Container (Optimized for both full-screen and Google Sites iframe embeds) -->
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 py-6 sm:py-8 space-y-5">
+
+        <!-- Top Minimal Action Bar -->
+        <header class="flex flex-wrap items-center justify-between gap-3 pb-1">
+            <div class="flex flex-wrap items-center gap-2.5 sm:gap-3">
+                <div class="flex items-center gap-2">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500"></span>
+                    <span class="text-sm font-semibold tracking-tight text-ink">Habit & Streak Ledger</span>
+                </div>
+                <span class="text-xs text-muted hidden sm:inline">&bull;</span>
+                <span id="header-date-label" class="text-xs font-mono text-muted hidden sm:inline">Dec 14, 2026</span>
+                
+                <!-- Live Storage & Save Status Badge -->
+                <button onclick="openModal('backup-modal')" id="save-status-badge" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-400 hover:bg-emerald-500/20 transition" title="Click to inspect storage layers & sync options">
+                    <span id="save-status-dot" class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    <span id="save-status-text">Saved locally</span>
+                </button>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2">
+                <!-- Daily Check-In Trigger -->
+                <button id="checkin-header-btn" onclick="openModal('checkin-modal')" class="px-3 py-1.5 rounded-lg bg-emerald-500/10 hover:bg-emerald-500/20 text-emerald-400 border border-emerald-500/25 text-xs font-medium transition flex items-center gap-1.5">
+                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i>
+                    <span id="checkin-btn-label">Daily Check-In</span>
+                </button>
+
+                <!-- Urge / Breathing Tool -->
+                <button onclick="openModal('urge-modal')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceElevated text-muted hover:text-ink border border-[#1F232D] text-xs font-medium transition flex items-center gap-1.5">
+                    <i data-lucide="wind" class="w-3.5 h-3.5"></i>
+                    <span>Urge Reset</span>
+                </button>
+
+                <!-- Punishments / Rules Manager -->
+                <button onclick="openModal('rules-modal')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceElevated text-muted hover:text-ink border border-[#1F232D] text-xs font-medium transition flex items-center gap-1.5" title="Manage Consequence Rules">
+                    <i data-lucide="list-checks" class="w-3.5 h-3.5"></i>
+                    <span class="hidden md:inline">Rules</span>
+                </button>
+
+                <!-- Backup / Sync Settings (Essential for Google Sites) -->
+                <button onclick="openModal('backup-modal')" class="px-3 py-1.5 rounded-lg bg-surface hover:bg-surfaceElevated text-muted hover:text-ink border border-[#1F232D] text-xs font-medium transition flex items-center gap-1.5" title="Sync & Backup Diagnostics">
+                    <i data-lucide="database" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span class="hidden sm:inline">Sync</span>
+                </button>
+            </div>
+        </header>
+
+        <!-- SANDBOX WARNING BANNER (Auto-appears ONLY if Google Sites blocks persistent localStorage) -->
+        <div id="sandbox-warning-banner" class="hidden rounded-xl bg-amber-500/10 border border-amber-500/30 px-4 py-3 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400 shrink-0 mt-0.5 sm:mt-0"></i>
+                <p class="text-xs text-amber-200/90 leading-relaxed">
+                    <strong class="text-amber-300">Sandboxed Embed Detected:</strong> Google Sites restricts browser storage inside iframes. Use the <strong>Bookmarkable Sync Link</strong> or <strong>JSON Backup</strong> so your progress never resets.
+                </p>
+            </div>
+            <button onclick="openModal('backup-modal')" class="px-3 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-canvas font-semibold text-xs transition shrink-0 self-start sm:self-auto">
+                Open Sync Link
+            </button>
+        </div>
+
+        <!-- ACTIVE CONSEQUENCE / PUNISHMENT TIMER BANNER (Auto-appears after a reset) -->
+        <section id="active-punishment-card" class="hidden card-amber rounded-xl p-5 transition-all">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-4">
+                <div class="space-y-1.5 flex-1">
+                    <div class="flex items-center gap-2">
+                        <span class="inline-flex items-center gap-1.5 px-2 py-0.5 rounded text-[11px] font-mono font-semibold uppercase tracking-wider bg-amber-500/15 text-amber-400 border border-amber-500/30">
+                            Active Consequence
+                        </span>
+                        <span id="punishment-pct-label" class="text-xs font-mono text-amber-300/90 tabular">0.0% served</span>
+                    </div>
+                    <h2 id="punishment-title" class="text-lg sm:text-xl font-semibold text-ink">
+                        No TikTok for 24 hours
+                    </h2>
+                    <!-- Punishment Progress Bar -->
+                    <div class="w-full max-w-md h-1.5 bg-black/50 rounded-full overflow-hidden mt-2">
+                        <div id="punishment-progress-bar" class="h-full bg-amber-500 transition-all duration-500" style="width: 0%"></div>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between md:justify-end gap-4 pt-3 md:pt-0 border-t md:border-t-0 border-amber-500/15">
+                    <div class="text-left md:text-right">
+                        <div class="text-[11px] font-mono uppercase tracking-wider text-muted">Time Remaining</div>
+                        <div id="punishment-timer" class="text-2xl font-mono font-semibold text-amber-400 tabular">24:00:00</div>
+                    </div>
+                    <button id="punishment-complete-btn" onclick="resolvePunishment()" class="px-3.5 py-2 rounded-lg bg-amber-500 hover:bg-amber-400 text-canvas font-semibold text-xs transition whitespace-nowrap">
+                        Complete
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- PRIMARY TELEMETRY ROW: Streak Counter (7 cols) + Christmas Target & % Progress (5 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Left: Live Streak Counter -->
+            <div class="lg:col-span-7 card rounded-xl p-6 flex flex-col justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-6">
+                    <div class="flex items-center gap-2">
+                        <span class="text-xs font-mono uppercase tracking-wider text-muted">Current Clean Streak</span>
+                    </div>
+                    <div class="flex items-center gap-2.5">
+                        <span id="streak-started-at" class="text-xs font-mono text-muted">Since —</span>
+                        <button onclick="openEditDateModal()" class="px-2.5 py-1 rounded-md bg-surfaceElevated hover:bg-white/10 border border-[#1F232D] text-[11px] font-medium text-ink transition flex items-center gap-1" title="Edit Streak Start Date & Time">
+                            <i data-lucide="calendar-clock" class="w-3 h-3 text-emerald-400"></i>
+                            <span>Edit Start</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- 4-Column Precision Digital Counter -->
+                <div class="grid grid-cols-4 gap-2.5 sm:gap-3.5">
+                    <div class="card-subtle rounded-lg p-3.5 sm:p-5 text-center">
+                        <div id="val-days" class="text-3xl sm:text-5xl font-mono font-bold text-ink tabular tracking-tight">0</div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-muted mt-1.5">Days</div>
+                    </div>
+                    <div class="card-subtle rounded-lg p-3.5 sm:p-5 text-center">
+                        <div id="val-hours" class="text-3xl sm:text-5xl font-mono font-bold text-emerald-400 tabular tracking-tight">00</div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-muted mt-1.5">Hours</div>
+                    </div>
+                    <div class="card-subtle rounded-lg p-3.5 sm:p-5 text-center">
+                        <div id="val-mins" class="text-3xl sm:text-5xl font-mono font-bold text-emerald-400 tabular tracking-tight">00</div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-muted mt-1.5">Mins</div>
+                    </div>
+                    <div class="card-subtle rounded-lg p-3.5 sm:p-5 text-center">
+                        <div id="val-secs" class="text-3xl sm:text-5xl font-mono font-bold text-muted tabular tracking-tight">00</div>
+                        <div class="text-[11px] font-medium uppercase tracking-wider text-muted mt-1.5">Secs</div>
+                    </div>
+                </div>
+
+                <!-- Secondary Key Metrics & Reset Action -->
+                <div class="mt-6 pt-5 border-t border-[#1F232D] flex flex-wrap items-center justify-between gap-4">
+                    <div class="grid grid-cols-4 gap-4 sm:gap-6">
+                        <div>
+                            <div class="text-[11px] text-muted">Best Streak</div>
+                            <div id="stat-best" class="text-xs sm:text-sm font-mono font-semibold text-ink tabular mt-0.5">0d 0h</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-muted">Success Rate</div>
+                            <div id="stat-success-rate" class="text-xs sm:text-sm font-mono font-semibold text-emerald-400 tabular mt-0.5">100.0%</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-muted">Avg Streak</div>
+                            <div id="stat-avg-streak" class="text-xs sm:text-sm font-mono font-semibold text-ink tabular mt-0.5">0d 0h</div>
+                        </div>
+                        <div>
+                            <div class="text-[11px] text-muted">Resets</div>
+                            <div id="stat-resets" class="text-xs sm:text-sm font-mono font-semibold text-ink tabular mt-0.5">0</div>
+                        </div>
+                    </div>
+
+                    <button onclick="openResetModal()" class="px-3.5 py-2 rounded-lg bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/25 text-xs font-semibold transition flex items-center gap-1.5">
+                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i>
+                        <span>Log Reset</span>
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Christmas Target & Percentage Ring -->
+            <div class="lg:col-span-5 card rounded-xl p-6 flex flex-col justify-between">
+                <div class="flex items-start justify-between gap-4">
+                    <div>
+                        <div class="flex items-center gap-1.5 text-xs font-mono uppercase tracking-wider text-muted">
+                            <i data-lucide="snowflake" class="w-3.5 h-3.5 text-sky-400"></i>
+                            <span>Target Milestone</span>
+                            <button onclick="openTargetDateModal()" class="ml-1 text-[10px] text-sky-400 hover:underline font-sans normal-case">(Change)</button>
+                        </div>
+                        <h3 id="xmas-target-title" class="text-base font-semibold text-ink mt-1">December 25</h3>
+                        <p id="xmas-remaining-subtitle" class="text-xs text-muted mt-0.5 tabular">Calculating...</p>
+                    </div>
+
+                    <!-- Circular SVG Percentage Progress Ring -->
+                    <div class="relative w-20 h-20 flex items-center justify-center shrink-0">
+                        <svg class="w-20 h-20 -rotate-90" viewBox="0 0 80 80">
+                            <circle cx="40" cy="40" r="34" stroke="#1F232D" stroke-width="6" fill="none" />
+                            <circle id="xmas-ring-circle" cx="40" cy="40" r="34" stroke="#10B981" stroke-width="6" stroke-linecap="round" fill="none" stroke-dasharray="213.6" stroke-dashoffset="213.6" class="transition-all duration-500" />
+                        </svg>
+                        <div class="absolute inset-0 flex flex-col items-center justify-center">
+                            <span id="xmas-ring-pct" class="text-xs font-mono font-bold text-ink tabular">0.00%</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Christmas Countdown Mini-Blocks -->
+                <div class="grid grid-cols-4 gap-2 my-4">
+                    <div class="card-subtle rounded-lg py-2.5 text-center">
+                        <div id="xmas-d" class="text-lg font-mono font-semibold text-ink tabular">00</div>
+                        <div class="text-[10px] uppercase text-muted">Days</div>
+                    </div>
+                    <div class="card-subtle rounded-lg py-2.5 text-center">
+                        <div id="xmas-h" class="text-lg font-mono font-semibold text-sky-400 tabular">00</div>
+                        <div class="text-[10px] uppercase text-muted">Hrs</div>
+                    </div>
+                    <div class="card-subtle rounded-lg py-2.5 text-center">
+                        <div id="xmas-m" class="text-lg font-mono font-semibold text-sky-400 tabular">00</div>
+                        <div class="text-[10px] uppercase text-muted">Min</div>
+                    </div>
+                    <div class="card-subtle rounded-lg py-2.5 text-center">
+                        <div id="xmas-s" class="text-lg font-mono font-semibold text-muted tabular">00</div>
+                        <div class="text-[10px] uppercase text-muted">Sec</div>
+                    </div>
+                </div>
+
+                <!-- Percentage Breakdown Bars (Streak-to-Christmas % & Year %) -->
+                <div class="space-y-3 pt-2 border-t border-[#1F232D]">
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-muted">Streak Progress to Target</span>
+                            <span id="streak-to-xmas-pct" class="font-mono text-emerald-400 tabular">0.000%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+                            <div id="streak-to-xmas-bar" class="h-full bg-emerald-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                    <div>
+                        <div class="flex justify-between text-[11px] mb-1">
+                            <span class="text-muted">Calendar Year Elapsed to Dec 25</span>
+                            <span id="year-to-xmas-pct" class="font-mono text-sky-400 tabular">0.000%</span>
+                        </div>
+                        <div class="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+                            <div id="year-to-xmas-bar" class="h-full bg-sky-500 rounded-full transition-all duration-500" style="width: 0%"></div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- DAILY MOTIVATION STRIP -->
+        <section class="card rounded-xl px-5 py-4 flex items-center justify-between gap-4">
+            <div class="flex items-start sm:items-center gap-3.5">
+                <div class="p-2 rounded-lg bg-emerald-500/10 text-emerald-400 shrink-0 mt-0.5 sm:mt-0">
+                    <i data-lucide="quote" class="w-4 h-4"></i>
+                </div>
+                <div>
+                    <p id="daily-quote" class="text-sm text-ink font-medium leading-relaxed">
+                        "Discipline is choosing between what you want now and what you want most."
+                    </p>
+                    <p id="daily-author" class="text-xs text-muted mt-0.5">Daily Focus Principle</p>
+                </div>
+            </div>
+            <button onclick="nextQuote()" class="p-2 rounded-lg hover:bg-surfaceElevated text-muted hover:text-ink transition shrink-0" title="Another Phrase">
+                <i data-lucide="refresh-cw" class="w-4 h-4"></i>
+            </button>
+        </section>
+
+        <!-- LOWER TELEMETRY GRID: Milestone Percentages (5 cols) + 90-Day Heatmap & Logs (7 cols) -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-5">
+            
+            <!-- Left: Milestone Percentage Trackers -->
+            <div class="lg:col-span-5 card rounded-xl p-6 flex flex-col justify-between space-y-5">
+                <div class="flex items-center justify-between">
+                    <div>
+                        <h3 class="text-sm font-semibold text-ink">Milestone Progression</h3>
+                        <p class="text-xs text-muted mt-0.5">Live completion % toward key thresholds</p>
+                    </div>
+                    <span id="milestones-summary" class="text-xs font-mono text-emerald-400 bg-emerald-500/10 px-2 py-0.5 rounded border border-emerald-500/20">
+                        0/9
+                    </span>
+                </div>
+
+                <div id="milestones-list" class="space-y-3 max-h-[340px] overflow-y-auto pr-1">
+                    <!-- Populated via JS with live decimal % -->
+                </div>
+            </div>
+
+            <!-- Right: 90-Day Consistency Grid & Recent History -->
+            <div class="lg:col-span-7 card rounded-xl p-6 flex flex-col justify-between space-y-6">
+                <div>
+                    <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+                        <div>
+                            <h3 class="text-sm font-semibold text-ink">90-Day Consistency Ledger</h3>
+                            <p class="text-xs text-muted mt-0.5">Visual record of clean days, check-ins, and resets</p>
+                        </div>
+                        <div class="flex items-center gap-3 text-[11px] text-muted">
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500"></span> Checked-in</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-emerald-500/35"></span> Clean</span>
+                            <span class="flex items-center gap-1"><span class="w-2.5 h-2.5 rounded-sm bg-rose-500"></span> Reset</span>
+                        </div>
+                    </div>
+
+                    <!-- 90-Day Grid (18 columns x 5 rows on desktop, wraps cleanly on mobile) -->
+                    <div id="heatmap-90" class="grid grid-cols-15 sm:grid-cols-18 gap-1.5" style="grid-template-columns: repeat(18, minmax(0, 1fr));">
+                        <!-- Populated via JS -->
+                    </div>
+                </div>
+
+                <!-- Tabbed Log: Consequence History vs Daily Check-Ins -->
+                <div class="pt-4 border-t border-[#1F232D]">
+                    <div class="flex items-center justify-between mb-3">
+                        <div class="flex items-center gap-4">
+                            <button id="tab-resets-btn" onclick="switchLogTab('resets')" class="text-xs font-semibold text-ink border-b-2 border-emerald-500 pb-1">
+                                Consequence Log
+                            </button>
+                            <button id="tab-checkins-btn" onclick="switchLogTab('checkins')" class="text-xs font-medium text-muted hover:text-ink pb-1">
+                                Check-In Notes
+                            </button>
+                        </div>
+                        <div class="flex items-center gap-3">
+                            <button onclick="clearHistoryLogs()" class="text-xs text-muted hover:text-rose-400 transition">
+                                Clear Logs
+                            </button>
+                            <button onclick="openModal('rules-modal')" class="text-xs text-muted hover:text-emerald-400 transition">
+                                Edit Rules &rarr;
+                            </button>
+                        </div>
+                    </div>
+
+                    <div id="log-content-area" class="space-y-2 max-h-40 overflow-y-auto pr-1">
+                        <!-- Populated dynamically -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: LOG RESET & AUTO-ASSIGN CONSEQUENCE ROULETTE
+    ====================================================================== -->
+    <div id="reset-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-md w-full p-6 space-y-5">
+            <!-- Step 1: Confirm -->
+            <div id="reset-confirm-view" class="space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 class="text-base font-semibold text-ink">Log a Reset</h3>
+                    <button onclick="closeModal('reset-modal')" class="text-muted hover:text-ink">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+                <p class="text-xs text-muted leading-relaxed">
+                    Your current streak (<span id="modal-lost-streak" class="text-ink font-mono">0d 0h</span>) will reset to zero, and a timed consequence will be randomly assigned from your pool.
+                </p>
+                <div>
+                    <label class="block text-xs text-muted mb-1.5">What triggered this? (Optional)</label>
+                    <input id="reset-trigger-input" type="text" placeholder="e.g., Late night scrolling, stress..." class="w-full px-3 py-2 rounded-lg bg-canvas border border-white/10 text-xs text-ink placeholder-muted/60 focus:outline-none focus:border-rose-500/50">
+                </div>
+                <div class="flex justify-end gap-2.5 pt-2">
+                    <button onclick="closeModal('reset-modal')" class="px-3.5 py-2 rounded-lg bg-surfaceElevated text-xs font-medium text-muted hover:text-ink">Cancel</button>
+                    <button onclick="triggerResetRoulette()" class="px-4 py-2 rounded-lg bg-rose-600 hover:bg-rose-500 text-xs font-semibold text-white transition">
+                        Confirm & Assign Consequence
+                    </button>
+                </div>
+            </div>
+
+            <!-- Step 2: Spinning Selection -->
+            <div id="reset-spin-view" class="hidden py-4 text-center space-y-4">
+                <div class="text-[11px] font-mono uppercase tracking-widest text-amber-400">Assigning Consequence</div>
+                <div id="spin-box" class="p-4 rounded-lg bg-canvas border border-amber-500/30 text-base font-semibold text-ink min-h-[72px] flex items-center justify-center">
+                    ...
+                </div>
+                <p id="spin-caption" class="text-xs text-muted">Selecting from active pool...</p>
+                <button id="spin-accept-btn" onclick="finishResetModal()" class="hidden w-full py-2.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-canvas font-semibold text-xs transition">
+                    Start Consequence Timer
+                </button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: MANAGE CONSEQUENCE RULES
+    ====================================================================== -->
+    <div id="rules-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[88vh] flex flex-col">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-semibold text-ink">Consequence Pool</h3>
+                    <p class="text-xs text-muted">Auto-selected & timed whenever a reset is logged</p>
+                </div>
+                <button onclick="closeModal('rules-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <form onsubmit="addNewRule(event)" class="flex flex-col sm:flex-row gap-2">
+                <input id="rule-text-input" type="text" required placeholder="e.g., No TikTok or Reels" class="flex-1 px-3 py-2 rounded-lg bg-canvas border border-white/10 text-xs text-ink placeholder-muted/60 focus:outline-none focus:border-emerald-500/50">
+                <select id="rule-hours-input" class="px-2.5 py-2 rounded-lg bg-canvas border border-white/10 text-xs text-ink focus:outline-none">
+                    <option value="12">12 Hours</option>
+                    <option value="24" selected>24 Hours</option>
+                    <option value="48">48 Hours</option>
+                    <option value="72">72 Hours</option>
+                </select>
+                <button type="submit" class="px-3.5 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white transition">
+                    Add
+                </button>
+            </form>
+
+            <div id="rules-list-container" class="space-y-2 overflow-y-auto flex-1 pr-1">
+                <!-- Populated via JS -->
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: DAILY CHECK-IN & URGE LOG
+    ====================================================================== -->
+    <div id="checkin-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-md w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-ink">Daily Check-In</h3>
+                <button onclick="closeModal('checkin-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-muted">Mark today as clean on your 90-day ledger and log your focus state.</p>
+
+            <div>
+                <label class="block text-xs text-muted mb-2">Urge Intensity Today (1 = Calm, 5 = High)</label>
+                <div class="grid grid-cols-5 gap-2" id="urge-rating-buttons">
+                    <button type="button" onclick="selectUrgeLevel(1)" data-level="1" class="urge-btn py-2 rounded-lg bg-canvas border border-white/10 text-xs font-mono text-muted hover:text-ink">1</button>
+                    <button type="button" onclick="selectUrgeLevel(2)" data-level="2" class="urge-btn py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-mono text-emerald-400">2</button>
+                    <button type="button" onclick="selectUrgeLevel(3)" data-level="3" class="urge-btn py-2 rounded-lg bg-canvas border border-white/10 text-xs font-mono text-muted hover:text-ink">3</button>
+                    <button type="button" onclick="selectUrgeLevel(4)" data-level="4" class="urge-btn py-2 rounded-lg bg-canvas border border-white/10 text-xs font-mono text-muted hover:text-ink">4</button>
+                    <button type="button" onclick="selectUrgeLevel(5)" data-level="5" class="urge-btn py-2 rounded-lg bg-canvas border border-white/10 text-xs font-mono text-muted hover:text-ink">5</button>
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-xs text-muted mb-1.5">Quick Note (Optional)</label>
+                <input id="checkin-note-input" type="text" placeholder="What helped you stay disciplined today?" class="w-full px-3 py-2 rounded-lg bg-canvas border border-white/10 text-xs text-ink placeholder-muted/60 focus:outline-none focus:border-emerald-500/50">
+            </div>
+
+            <button onclick="submitDailyCheckIn()" class="w-full py-2.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">
+                Save Today's Check-In
+            </button>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: URGE RESET (BREATHING + PERSONAL ANCHOR)
+    ====================================================================== -->
+    <div id="urge-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-md w-full p-6 space-y-5">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-ink">3-Minute Urge Reset</h3>
+                <button onclick="closeModal('urge-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <div class="card-subtle rounded-lg p-6 flex flex-col items-center text-center">
+                <div class="relative w-24 h-24 flex items-center justify-center my-2">
+                    <div class="absolute inset-0 rounded-full bg-emerald-500/20 breathe-ring"></div>
+                    <div class="w-12 h-12 rounded-full bg-emerald-500/30 border border-emerald-400/40 flex items-center justify-center">
+                        <i data-lucide="wind" class="w-5 h-5 text-emerald-300"></i>
+                    </div>
+                </div>
+                <p id="breathe-cue" class="text-xs font-medium text-emerald-400 mt-3">Inhale slowly (4s)...</p>
+                <p class="text-[11px] text-muted mt-1">Cravings are temporary waves. Do not trade your streak for 30 seconds of impulse.</p>
+            </div>
+
+            <div>
+                <div class="flex items-center justify-between mb-1.5">
+                    <label class="text-xs text-muted">Your Personal Reason</label>
+                    <span id="reason-saved-tag" class="text-[11px] text-emerald-400 opacity-0 transition-opacity">Saved</span>
+                </div>
+                <textarea id="personal-reason-box" oninput="savePersonalReason()" rows="2" class="w-full p-2.5 rounded-lg bg-canvas border border-white/10 text-xs text-ink placeholder-muted/60 focus:outline-none focus:border-emerald-500/50" placeholder="Write why you started so you remember when tempted..."></textarea>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: ADJUST START DATE
+    ====================================================================== -->
+    <div id="date-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-ink">Edit Streak Start Date</h3>
+                <button onclick="closeModal('date-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-muted">Set the exact date and time your current clean streak began. Saves immediately across all active storage layers.</p>
+            <input id="start-datetime-picker" type="datetime-local" class="w-full px-3 py-2 rounded-lg bg-canvas border border-[#1F232D] text-xs text-ink focus:outline-none focus:border-emerald-500">
+            <div class="flex justify-end gap-2">
+                <button onclick="closeModal('date-modal')" class="px-3 py-1.5 rounded-lg bg-surfaceElevated text-xs text-muted">Cancel</button>
+                <button onclick="applyStartTimestamp()" class="px-3.5 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white">Save & Lock</button>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: CUSTOMIZE TARGET DATE (DEFAULT DEC 25)
+    ====================================================================== -->
+    <div id="target-date-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-sm w-full p-6 space-y-4">
+            <div class="flex items-center justify-between">
+                <h3 class="text-base font-semibold text-ink">Set Target Countdown Date</h3>
+                <button onclick="closeModal('target-date-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+            <p class="text-xs text-muted">Choose your target milestone date (defaults to December 25).</p>
+            <input id="target-date-picker" type="date" class="w-full px-3 py-2 rounded-lg bg-canvas border border-[#1F232D] text-xs text-ink focus:outline-none focus:border-sky-500">
+            <div class="flex justify-between gap-2">
+                <button onclick="resetTargetToChristmas()" class="px-3 py-1.5 rounded-lg bg-surfaceElevated text-xs text-sky-400 hover:text-sky-300">Reset to Dec 25</button>
+                <div class="flex gap-2">
+                    <button onclick="closeModal('target-date-modal')" class="px-3 py-1.5 rounded-lg bg-surfaceElevated text-xs text-muted">Cancel</button>
+                    <button onclick="applyTargetDate()" class="px-3.5 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white">Save Target</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+
+    <!-- =====================================================================
+         MODAL: GOOGLE SITES PERSISTENCE & MULTI-LAYER SYNC DIAGNOSTICS
+    ====================================================================== -->
+    <div id="backup-modal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="card rounded-xl max-w-lg w-full p-6 space-y-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex items-center justify-between">
+                <div>
+                    <h3 class="text-base font-semibold text-ink">Storage Engine & Cloud Sync</h3>
+                    <p class="text-xs text-muted">4-layer persistence diagnostics & Google Sites recovery tools</p>
+                </div>
+                <button onclick="closeModal('backup-modal')" class="text-muted hover:text-ink">
+                    <i data-lucide="x" class="w-4 h-4"></i>
+                </button>
+            </div>
+
+            <!-- Real-Time Storage Layer Diagnostic Grid -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2" id="storage-diagnostics-grid">
+                <!-- Populated dynamically by StorageEngine.renderDiagnostics() -->
+            </div>
+
+            <div class="p-3 rounded-lg bg-canvas border border-[#1F232D] text-xs text-muted leading-relaxed">
+                <strong class="text-ink">Why Google Sites sometimes resets:</strong> Google Sites runs embedded HTML inside a sandboxed iframe. If your browser clears iframe storage on reload, bookmark the <span class="text-emerald-400">Bookmarkable Sync Link</span> below or export a JSON file.
+            </div>
+
+            <!-- Bookmarkable Sync Link -->
+            <div class="space-y-1.5">
+                <label class="block text-[11px] font-mono uppercase tracking-wider text-emerald-400">Bookmarkable Sync Link (Permanent Save)</label>
+                <div class="flex gap-2">
+                    <input id="bookmark-url-box" type="text" readonly class="flex-1 px-2.5 py-2 rounded-lg bg-canvas border border-[#1F232D] text-[11px] font-mono text-muted focus:outline-none">
+                    <button onclick="copyBookmarkUrl()" class="px-3 py-2 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-xs font-semibold text-white shrink-0">Copy Link</button>
+                </div>
+            </div>
+
+            <!-- Portable Raw Sync Code (Copy & Restore) -->
+            <div class="space-y-1.5 pt-2 border-t border-[#1F232D]">
+                <label class="block text-[11px] font-mono uppercase tracking-wider text-muted">Raw Sync Code (Copy or Paste to Restore)</label>
+                <div class="flex gap-2">
+                    <input id="sync-code-box" type="text" placeholder="Paste sync code here to restore..." class="flex-1 px-2.5 py-2 rounded-lg bg-canvas border border-[#1F232D] text-[11px] font-mono text-ink focus:outline-none focus:border-sky-500">
+                    <button onclick="copySyncCode()" class="px-3 py-2 rounded-lg bg-surfaceElevated hover:bg-white/10 border border-[#1F232D] text-xs font-medium text-ink shrink-0">Copy</button>
+                    <button onclick="importRawSyncCode()" class="px-3 py-2 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-semibold text-white shrink-0">Restore</button>
+                </div>
+            </div>
+
+            <!-- JSON File Export / Import -->
+            <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-[#1F232D]">
+                <button onclick="exportBackupJson()" class="px-3 py-2.5 rounded-lg bg-surfaceElevated hover:bg-white/10 border border-[#1F232D] text-xs font-medium text-ink flex items-center justify-center gap-1.5 transition">
+                    <i data-lucide="download" class="w-3.5 h-3.5 text-emerald-400"></i>
+                    <span>Export JSON File</span>
+                </button>
+                <label class="px-3 py-2.5 rounded-lg bg-surfaceElevated hover:bg-white/10 border border-[#1F232D] text-xs font-medium text-ink flex items-center justify-center gap-1.5 transition cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5 text-sky-400"></i>
+                    <span>Import JSON File</span>
+                    <input type="file" accept=".json" onchange="importBackupJson(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Minimal Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 translate-y-16 opacity-0 transition-all duration-200 card px-3.5 py-2.5 rounded-lg text-xs text-ink flex items-center gap-2">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-400"></span>
+        <span id="toast-msg">Saved ✓</span>
+    </div>
+
+
+    <!-- =====================================================================
+         APPLICATION LOGIC & BULLETPROOF MULTI-LAYER STORAGE ENGINE
+    ====================================================================== -->
+    <script>
+        // Enforce invisible zero-width space tab title at all times
+        function enforceInvisibleTab() {
+            document.title = '\u200B';
+        }
+        enforceInvisibleTab();
+        document.addEventListener('visibilitychange', enforceInvisibleTab);
+
+        const STORAGE_KEY = 'habit_ledger_state_v3';
+        const DB_NAME = 'RecoveryTrackerDB';
+        const DB_STORE = 'stateStore';
+
+        const DAILY_PHRASES = [
+            { text: "Discipline is choosing between what you want now and what you want most.", author: "Abraham Lincoln" },
+            { text: "You don't have to control your thoughts. You just have to stop letting them control you.", author: "Dan Millman" },
+            { text: "Every action you take is a vote for the type of person you wish to become.", author: "James Clear" },
+            { text: "We suffer more often in imagination than in reality.", author: "Seneca" },
+            { text: "The chains of habit are too weak to be felt until they are too strong to be broken.", author: "Samuel Johnson" },
+            { text: "Do not trade your long-term peace for a 30-second impulse.", author: "Core Principle" },
+            { text: "Rule your mind or it will rule you.", author: "Horace" },
+            { text: "Small daily improvements over time lead to stunning results.", author: "Robin Sharma" },
+            { text: "Self-command is the chief discipline.", author: "Marcus Aurelius" },
+            { text: "Fall seven times, stand up eight.", author: "Proverb" }
+        ];
+
+        const DEFAULT_RULES = [
+            { id: 'r1', text: "No TikTok or short-form video", hours: 24, active: true },
+            { id: 'r2', text: "No listening to favorite artist or playlists", hours: 24, active: true },
+            { id: 'r3', text: "No YouTube or streaming entertainment", hours: 24, active: true },
+            { id: 'r4', text: "Cold showers only", hours: 24, active: true },
+            { id: 'r5', text: "No sweets, junk food, or soda", hours: 24, active: true },
+            { id: 'r6', text: "Phone stays on grayscale mode", hours: 24, active: true },
+            { id: 'r7', text: "No social media apps", hours: 48, active: true }
+        ];
+
+        const MILESTONE_TIERS = [
+            { label: '24 Hours', seconds: 86400 },
+            { label: '3 Days', seconds: 86400 * 3 },
+            { label: '7 Days (1 Week)', seconds: 86400 * 7 },
+            { label: '14 Days (2 Weeks)', seconds: 86400 * 14 },
+            { label: '30 Days (1 Month)', seconds: 86400 * 30 },
+            { label: '60 Days (2 Months)', seconds: 86400 * 60 },
+            { label: '90 Days (Quarter)', seconds: 86400 * 90 },
+            { label: '180 Days (Half Year)', seconds: 86400 * 180 },
+            { label: '365 Days (1 Year)', seconds: 86400 * 365 }
+        ];
+
+        /**
+         * Bulletproof 4-Layer Persistence Engine for Sandboxed Iframes & Google Sites
+         * Layers:
+         *  1. localStorage (standard persistent browser storage)
+         *  2. IndexedDB (RecoveryTrackerDB - survives even when localStorage is restricted)
+         *  3. window.name (survives page reloads inside strict cross-origin sandboxed iframes!)
+         *  4. URL Hash (#data=...) & sessionStorage
+         */
+        const StorageEngine = {
+            status: {
+                localStorage: false,
+                indexedDB: false,
+                windowName: false,
+                urlHash: false,
+                isSandboxed: false
+            },
+
+            testCapabilities() {
+                // 1. Test localStorage
+                try {
+                    const testKey = '__probe__';
+                    localStorage.setItem(testKey, '1');
+                    localStorage.removeItem(testKey);
+                    this.status.localStorage = true;
+                } catch (e) {
+                    this.status.localStorage = false;
+                }
+
+                // 2. Test IndexedDB availability
+                try {
+                    this.status.indexedDB = typeof indexedDB !== 'undefined' && indexedDB !== null;
+                } catch (e) {
+                    this.status.indexedDB = false;
+                }
+
+                // 3. Test window.name
+                try {
+                    this.status.windowName = typeof window.name === 'string';
+                } catch (e) {
+                    this.status.windowName = false;
+                }
+
+                // 4. Test URL Hash / History
+                try {
+                    this.status.urlHash = typeof window.location !== 'undefined';
+                } catch (e) {
+                    this.status.urlHash = false;
+                }
+
+                // Detect if embedded inside a cross-origin/sandboxed Google Sites iframe
+                let inIframe = false;
+                try {
+                    inIframe = window.self !== window.top;
+                } catch (e) {
+                    inIframe = true;
+                }
+                const opaqueOrigin = window.location.origin === 'null' || !window.location.origin;
+                this.status.isSandboxed = !this.status.localStorage || (inIframe && opaqueOrigin);
+
+                this.updateStatusUI();
+            },
+
+            encodePayload(obj) {
+                return btoa(encodeURIComponent(JSON.stringify(obj)));
+            },
+
+            decodePayload(str) {
+                return JSON.parse(decodeURIComponent(atob(str)));
+            },
+
+            loadSync() {
+                this.testCapabilities();
+                let candidates = [];
+
+                // Layer A: URL Hash (#data=...) - highest priority if user opened a bookmark link
+                try {
+                    if (window.location.hash && window.location.hash.includes('data=')) {
+                        const hashPart = window.location.hash.split('data=')[1].split('&')[0];
+                        const parsed = this.decodePayload(hashPart);
+                        if (parsed && parsed.streakStart) candidates.push(parsed);
+                    }
+                } catch (e) { /* ignore */ }
+
+                // Layer B: localStorage
+                if (this.status.localStorage) {
+                    try {
+                        const raw = localStorage.getItem(STORAGE_KEY);
+                        if (raw) {
+                            const parsed = JSON.parse(raw);
+                            if (parsed && parsed.streakStart) candidates.push(parsed);
+                        }
+                    } catch (e) { /* ignore */ }
+                }
+
+                // Layer C: window.name (survives reload inside sandboxed iframes!)
+                try {
+                    if (window.name && window.name.startsWith('LEDGER_STATE:')) {
+                        const parsed = JSON.parse(window.name.slice('LEDGER_STATE:'.length));
+                        if (parsed && parsed.streakStart) candidates.push(parsed);
+                    }
+                } catch (e) { /* ignore */ }
+
+                // Layer D: sessionStorage
+                try {
+                    const sRaw = sessionStorage.getItem(STORAGE_KEY);
+                    if (sRaw) {
+                        const parsed = JSON.parse(sRaw);
+                        if (parsed && parsed.streakStart) candidates.push(parsed);
+                    }
+                } catch (e) { /* ignore */ }
+
+                if (candidates.length > 0) {
+                    // Pick the most recently updated state snapshot
+                    candidates.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+                    return this.migrateState(candidates[0]);
+                }
+
+                return null;
+            },
+
+            async loadFromIndexedDB() {
+                if (!this.status.indexedDB) return null;
+                return new Promise((resolve) => {
+                    try {
+                        const req = indexedDB.open(DB_NAME, 1);
+                        req.onupgradeneeded = (e) => {
+                            const db = e.target.result;
+                            if (!db.objectStoreNames.contains(DB_STORE)) {
+                                db.createObjectStore(DB_STORE);
+                            }
+                        };
+                        req.onsuccess = (e) => {
+                            const db = e.target.result;
+                            try {
+                                const tx = db.transaction(DB_STORE, 'readonly');
+                                const store = tx.objectStore(DB_STORE);
+                                const getReq = store.get(STORAGE_KEY);
+                                getReq.onsuccess = () => resolve(getReq.result || null);
+                                getReq.onerror = () => resolve(null);
+                            } catch (err) {
+                                resolve(null);
+                            }
+                        };
+                        req.onerror = () => resolve(null);
+                    } catch (e) {
+                        resolve(null);
+                    }
+                });
+            },
+
+            saveToIndexedDB(dataObj) {
+                if (!this.status.indexedDB) return;
+                try {
+                    const req = indexedDB.open(DB_NAME, 1);
+                    req.onupgradeneeded = (e) => {
+                        const db = e.target.result;
+                        if (!db.objectStoreNames.contains(DB_STORE)) {
+                            db.createObjectStore(DB_STORE);
+                        }
+                    };
+                    req.onsuccess = (e) => {
+                        const db = e.target.result;
+                        try {
+                            const tx = db.transaction(DB_STORE, 'readwrite');
+                            tx.objectStore(DB_STORE).put(dataObj, STORAGE_KEY);
+                        } catch (err) { /* ignore */ }
+                    };
+                } catch (e) { /* ignore */ }
+            },
+
+            saveAll(dataObj, notifyToast = false) {
+                dataObj.updatedAt = Date.now();
+                const serialized = JSON.stringify(dataObj);
+
+                // 1. localStorage
+                if (this.status.localStorage) {
+                    try {
+                        localStorage.setItem(STORAGE_KEY, serialized);
+                    } catch (e) {
+                        this.status.localStorage = false;
+                    }
+                }
+
+                // 2. sessionStorage
+                try {
+                    sessionStorage.setItem(STORAGE_KEY, serialized);
+                } catch (e) { /* ignore */ }
+
+                // 3. window.name (Critical for Google Sites reload persistence)
+                try {
+                    window.name = 'LEDGER_STATE:' + serialized;
+                    this.status.windowName = true;
+                } catch (e) {
+                    this.status.windowName = false;
+                }
+
+                // 4. IndexedDB
+                this.saveToIndexedDB(dataObj);
+
+                // 5. URL Hash
+                try {
+                    const encoded = this.encodePayload(dataObj);
+                    if (encoded.length < 12000) {
+                        history.replaceState(null, '', '#data=' + encoded);
+                        this.status.urlHash = true;
+                    }
+                } catch (e) {
+                    try {
+                        window.location.hash = 'data=' + this.encodePayload(dataObj);
+                        this.status.urlHash = true;
+                    } catch (err) {
+                        this.status.urlHash = false;
+                    }
+                }
+
+                this.flashSavedIndicator();
+                if (notifyToast) showToast("Saved ✓");
+            },
+
+            migrateState(s) {
+                const now = Date.now();
+                return {
+                    streakStart: s.streakStart || now,
+                    initialGoalStart: s.initialGoalStart || s.streakStart || now,
+                    targetDateStr: s.targetDateStr || null, // null = auto Dec 25
+                    bestStreakSec: s.bestStreakSec || 0,
+                    totalResets: s.totalResets || 0,
+                    pastStreakDurations: Array.isArray(s.pastStreakDurations) ? s.pastStreakDurations : [],
+                    rules: Array.isArray(s.rules) && s.rules.length > 0
+                        ? s.rules.map(r => ({ active: true, ...r }))
+                        : DEFAULT_RULES,
+                    activePunishment: s.activePunishment || null,
+                    resetHistory: Array.isArray(s.resetHistory) ? s.resetHistory : [],
+                    resetDates: Array.isArray(s.resetDates) ? s.resetDates : [],
+                    checkIns: Array.isArray(s.checkIns) ? s.checkIns : [],
+                    personalReason: s.personalReason || "I want full control over my focus, discipline, and self-respect.",
+                    updatedAt: s.updatedAt || now
+                };
+            },
+
+            updateStatusUI() {
+                const badge = document.getElementById('save-status-badge');
+                const dot = document.getElementById('save-status-dot');
+                const text = document.getElementById('save-status-text');
+                const banner = document.getElementById('sandbox-warning-banner');
+
+                if (this.status.isSandboxed) {
+                    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-amber-500/10 border border-amber-500/30 text-[11px] font-mono text-amber-400 hover:bg-amber-500/20 transition";
+                    dot.className = "w-1.5 h-1.5 rounded-full bg-amber-400 animate-pulse";
+                    text.textContent = "Iframe Sandbox — Use Sync Link";
+                    banner.classList.remove('hidden');
+                } else {
+                    badge.className = "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-[11px] font-mono text-emerald-400 hover:bg-emerald-500/20 transition";
+                    dot.className = "w-1.5 h-1.5 rounded-full bg-emerald-400";
+                    text.textContent = "Saved locally ✓";
+                    banner.classList.add('hidden');
+                }
+            },
+
+            flashSavedIndicator() {
+                const text = document.getElementById('save-status-text');
+                if (!text) return;
+                const prev = text.textContent;
+                text.textContent = "Saved ✓";
+                setTimeout(() => {
+                    this.updateStatusUI();
+                }, 1200);
+            },
+
+            renderDiagnostics() {
+                const grid = document.getElementById('storage-diagnostics-grid');
+                if (!grid) return;
+                const layers = [
+                    { name: 'localStorage', ok: this.status.localStorage },
+                    { name: 'IndexedDB', ok: this.status.indexedDB },
+                    { name: 'window.name', ok: this.status.windowName },
+                    { name: 'URL Hash', ok: this.status.urlHash }
+                ];
+                grid.innerHTML = layers.map(l => `
+                    <div class="p-2.5 rounded-lg bg-canvas border border-[#1F232D] flex flex-col justify-between">
+                        <span class="text-[11px] font-mono text-muted">${l.name}</span>
+                        <span class="text-xs font-mono font-semibold mt-1 ${l.ok ? 'text-emerald-400' : 'text-rose-400'}">
+                            ${l.ok ? 'ACTIVE ✓' : 'BLOCKED'}
+                        </span>
+                    </div>
+                `).join('');
+            }
+        };
+
+        let state = initializeState();
+        let quoteShift = 0;
+        let selectedUrge = 2;
+        let currentLogTab = 'resets';
+
+        function initializeState() {
+            const loaded = StorageEngine.loadSync();
+            if (loaded) {
+                return loaded;
+            }
+            const now = Date.now();
+            const fresh = StorageEngine.migrateState({
+                streakStart: now,
+                initialGoalStart: now
+            });
+            StorageEngine.saveAll(fresh, false);
+            return fresh;
+        }
+
+        function saveState(notifyToast = false) {
+            StorageEngine.saveAll(state, notifyToast);
+        }
+
+        function pad2(n) {
+            return String(Math.floor(n)).padStart(2, '0');
+        }
+
+        function formatCompactDuration(sec) {
+            const d = Math.floor(sec / 86400);
+            const h = Math.floor((sec % 86400) / 3600);
+            return `${d}d ${h}h`;
+        }
+
+        function getTodayStr(ts = Date.now()) {
+            const d = new Date(ts);
+            return `${d.getFullYear()}-${pad2(d.getMonth() + 1)}-${pad2(d.getDate())}`;
+        }
+
+        // --- LIVE TICK LOOP ---
+        let lastBestSaveTick = 0;
+        function tick() {
+            const now = Date.now();
+
+            // 1. Current Streak
+            const elapsedSec = Math.max(0, Math.floor((now - state.streakStart) / 1000));
+            if (elapsedSec > state.bestStreakSec) {
+                state.bestStreakSec = elapsedSec;
+                // Persist best streak updates every 15 seconds so storage isn't hammered every 1000ms
+                if (now - lastBestSaveTick > 15000) {
+                    lastBestSaveTick = now;
+                    saveState(false);
+                }
+            }
+
+            const days = Math.floor(elapsedSec / 86400);
+            const hours = Math.floor((elapsedSec % 86400) / 3600);
+            const mins = Math.floor((elapsedSec % 3600) / 60);
+            const secs = elapsedSec % 60;
+
+            document.getElementById('val-days').textContent = days;
+            document.getElementById('val-hours').textContent = pad2(hours);
+            document.getElementById('val-mins').textContent = pad2(mins);
+            document.getElementById('val-secs').textContent = pad2(secs);
+
+            const startObj = new Date(state.streakStart);
+            document.getElementById('streak-started-at').textContent =
+                `Since ${startObj.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' })} · ${startObj.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+
+            // Stats: Best, Success Rate %, Resets, Average
+            document.getElementById('stat-best').textContent = formatCompactDuration(state.bestStreakSec);
+            document.getElementById('stat-resets').textContent = state.totalResets;
+
+            const totalDaysTracked = Math.max(1, Math.ceil((now - (state.initialGoalStart || state.streakStart)) / 86400000));
+            const cleanDaysCount = Math.max(0, totalDaysTracked - state.resetDates.length);
+            const successRate = Math.min(100, Math.max(0, (cleanDaysCount / totalDaysTracked) * 100));
+            document.getElementById('stat-success-rate').textContent = `${successRate.toFixed(1)}%`;
+
+            const allDurations = [...(state.pastStreakDurations || []), elapsedSec];
+            const avgSec = allDurations.reduce((a, b) => a + b, 0) / allDurations.length;
+            document.getElementById('stat-avg-streak').textContent = formatCompactDuration(avgSec);
+
+            // 2. Target Date (Default Christmas Dec 25) Countdown & Exact Decimal Percentage (%)
+            const curr = new Date(now);
+            let targetDate;
+            let targetLabel;
+
+            if (state.targetDateStr) {
+                const [ty, tm, td] = state.targetDateStr.split('-').map(Number);
+                targetDate = new Date(ty, tm - 1, td, 0, 0, 0);
+                targetLabel = targetDate.toLocaleDateString(undefined, { month: 'long', day: 'numeric', year: 'numeric' });
+            } else {
+                let targetYear = curr.getFullYear();
+                targetDate = new Date(targetYear, 11, 25, 0, 0, 0); // Dec 25
+                if (now > targetDate.getTime() + 86400000) {
+                    targetYear += 1;
+                    targetDate = new Date(targetYear, 11, 25, 0, 0, 0);
+                }
+                targetLabel = `December 25, ${targetYear}`;
+            }
+
+            const diffTarget = Math.max(0, targetDate.getTime() - now);
+            const xd = Math.floor(diffTarget / 86400000);
+            const xh = Math.floor((diffTarget / 3600000) % 24);
+            const xm = Math.floor((diffTarget / 60000) % 60);
+            const xs = Math.floor((diffTarget / 1000) % 60);
+
+            document.getElementById('xmas-d').textContent = pad2(xd);
+            document.getElementById('xmas-h').textContent = pad2(xh);
+            document.getElementById('xmas-m').textContent = pad2(xm);
+            document.getElementById('xmas-s').textContent = pad2(xs);
+            document.getElementById('xmas-target-title').textContent = targetLabel;
+            document.getElementById('xmas-remaining-subtitle').textContent =
+                diffTarget === 0 ? "Target Date Reached" : `${xd} days, ${xh} hours remaining`;
+
+            // Percentage 1: Streak progress from streakStart toward Target Date
+            const totalSpanToTarget = Math.max(1, targetDate.getTime() - state.streakStart);
+            const streakToTargetPct = Math.min(100, Math.max(0, ((now - state.streakStart) / totalSpanToTarget) * 100));
+            document.getElementById('streak-to-xmas-pct').textContent = `${streakToTargetPct.toFixed(3)}%`;
+            document.getElementById('streak-to-xmas-bar').style.width = `${streakToTargetPct}%`;
+
+            // Percentage 2: Calendar year elapsed toward Dec 25
+            const jan1 = new Date(curr.getFullYear(), 0, 1).getTime();
+            const dec25Curr = new Date(curr.getFullYear(), 11, 25).getTime();
+            const yearPct = Math.min(100, Math.max(0, ((now - jan1) / Math.max(1, dec25Curr - jan1)) * 100));
+            document.getElementById('year-to-xmas-pct').textContent = `${yearPct.toFixed(3)}%`;
+            document.getElementById('year-to-xmas-bar').style.width = `${yearPct}%`;
+
+            // Update SVG Ring with Streak-to-Target %
+            const circumference = 213.6;
+            const offset = circumference - (streakToTargetPct / 100) * circumference;
+            document.getElementById('xmas-ring-circle').style.strokeDashoffset = offset;
+            document.getElementById('xmas-ring-pct').textContent = `${streakToTargetPct.toFixed(2)}%`;
+
+            // 3. Active Punishment Timer
+            updatePunishmentCard(now);
+
+            // 4. Milestone Percentages
+            renderMilestones(elapsedSec);
+        }
+
+        function updatePunishmentCard(now) {
+            const card = document.getElementById('active-punishment-card');
+            const ap = state.activePunishment;
+            if (!ap) {
+                card.classList.add('hidden');
+                return;
+            }
+
+            card.classList.remove('hidden');
+            document.getElementById('punishment-title').textContent = `${ap.text} (${ap.hours}h)`;
+
+            const totalMs = ap.endTime - ap.startedAt;
+            const remMs = Math.max(0, ap.endTime - now);
+            const servedPct = Math.min(100, Math.max(0, ((totalMs - remMs) / totalMs) * 100));
+
+            document.getElementById('punishment-pct-label').textContent = `${servedPct.toFixed(1)}% served`;
+            document.getElementById('punishment-progress-bar').style.width = `${servedPct}%`;
+
+            const h = Math.floor(remMs / 3600000);
+            const m = Math.floor((remMs / 60000) % 60);
+            const s = Math.floor((remMs / 1000) % 60);
+
+            const timerEl = document.getElementById('punishment-timer');
+            const btnEl = document.getElementById('punishment-complete-btn');
+
+            if (remMs === 0) {
+                timerEl.textContent = "00:00:00";
+                timerEl.classList.replace('text-amber-400', 'text-emerald-400');
+                btnEl.textContent = "Clear Completed";
+                btnEl.classList.replace('bg-amber-500', 'bg-emerald-500');
+            } else {
+                timerEl.textContent = `${pad2(h)}:${pad2(m)}:${pad2(s)}`;
+                timerEl.classList.remove('text-emerald-400');
+                timerEl.classList.add('text-amber-400');
+                btnEl.textContent = "Mark Served";
+                btnEl.classList.remove('bg-emerald-500');
+                btnEl.classList.add('bg-amber-500');
+            }
+        }
+
+        // --- RESET & CONSEQUENCE ROULETTE ---
+        function openResetModal() {
+            const elapsed = Math.floor((Date.now() - state.streakStart) / 1000);
+            document.getElementById('modal-lost-streak').textContent = formatCompactDuration(elapsed);
+            document.getElementById('reset-confirm-view').classList.remove('hidden');
+            document.getElementById('reset-spin-view').classList.add('hidden');
+            openModal('reset-modal');
+        }
+
+        function triggerResetRoulette() {
+            const activePool = state.rules.filter(r => r.active !== false);
+            const pool = activePool.length > 0 ? activePool : (state.rules.length > 0 ? state.rules : DEFAULT_RULES);
+            const triggerNote = document.getElementById('reset-trigger-input').value.trim();
+
+            document.getElementById('reset-confirm-view').classList.add('hidden');
+            document.getElementById('reset-spin-view').classList.remove('hidden');
+            document.getElementById('spin-accept-btn').classList.add('hidden');
+
+            const spinBox = document.getElementById('spin-box');
+            const caption = document.getElementById('spin-caption');
+            const chosen = pool[Math.floor(Math.random() * pool.length)];
+
+            let count = 0;
+            const interval = setInterval(() => {
+                const sample = pool[count % pool.length];
+                spinBox.textContent = `${sample.text} (${sample.hours}h)`;
+                count++;
+
+                if (count >= 16) {
+                    clearInterval(interval);
+                    spinBox.innerHTML = `<span class="text-amber-400">${escapeHtml(chosen.text)}</span>`;
+                    caption.textContent = `Locked for ${chosen.hours} hours.`;
+                    document.getElementById('spin-accept-btn').classList.remove('hidden');
+
+                    const now = Date.now();
+                    const lostSec = Math.floor((now - state.streakStart) / 1000);
+                    if (lostSec > 60) {
+                        state.pastStreakDurations.push(lostSec);
+                    }
+
+                    state.streakStart = now;
+                    state.totalResets += 1;
+                    const today = getTodayStr(now);
+                    if (!state.resetDates.includes(today)) {
+                        state.resetDates.push(today);
+                    }
+
+                    state.activePunishment = {
+                        text: chosen.text,
+                        hours: chosen.hours,
+                        startedAt: now,
+                        endTime: now + chosen.hours * 3600000
+                    };
+
+                    state.resetHistory.unshift({
+                        date: now,
+                        trigger: triggerNote || "—",
+                        rule: `${chosen.text} (${chosen.hours}h)`,
+                        completed: false
+                    });
+
+                    saveState(true);
+                    renderHeatmap90();
+                    renderLogArea();
+                    tick();
+                }
+            }, 70);
+        }
+
+        function finishResetModal() {
+            document.getElementById('reset-trigger-input').value = '';
+            closeModal('reset-modal');
+            showToast("Reset saved. Consequence timer active.");
+        }
+
+        function resolvePunishment() {
+            if (state.resetHistory.length > 0) {
+                state.resetHistory[0].completed = true;
+            }
+            state.activePunishment = null;
+            saveState(true);
+            tick();
+            renderLogArea();
+        }
+
+        // --- RULES MANAGER ---
+        function renderRulesList() {
+            const container = document.getElementById('rules-list-container');
+            if (state.rules.length === 0) {
+                container.innerHTML = `<div class="text-xs text-muted text-center py-6">No rules configured. Add one above.</div>`;
+                return;
+            }
+            container.innerHTML = state.rules.map(r => {
+                const isActive = r.active !== false;
+                return `
+                <div class="flex items-center justify-between gap-2 p-2.5 rounded-lg bg-canvas border border-[#1F232D] ${isActive ? '' : 'opacity-50'}">
+                    <div class="flex items-center gap-2.5 min-w-0">
+                        <input type="checkbox" ${isActive ? 'checked' : ''} onchange="toggleRule('${r.id}')" class="rounded border-[#1F232D] bg-surface text-emerald-500 focus:ring-0 cursor-pointer">
+                        <span class="text-[11px] font-mono px-2 py-0.5 rounded bg-amber-500/10 text-amber-400 border border-amber-500/20 shrink-0">${r.hours}h</span>
+                        <span class="text-xs text-ink truncate">${escapeHtml(r.text)}</span>
+                    </div>
+                    <button onclick="removeRule('${r.id}')" class="p-1 text-muted hover:text-rose-400 transition shrink-0" title="Delete Rule">
+                        <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                    </button>
+                </div>
+            `}).join('');
+            lucide.createIcons();
+        }
+
+        function addNewRule(e) {
+            e.preventDefault();
+            const textEl = document.getElementById('rule-text-input');
+            const hoursEl = document.getElementById('rule-hours-input');
+            const text = textEl.value.trim();
+            if (!text) return;
+
+            state.rules.push({
+                id: 'r_' + Date.now(),
+                text,
+                hours: parseInt(hoursEl.value, 10) || 24,
+                active: true
+            });
+            saveState(true);
+            textEl.value = '';
+            renderRulesList();
+        }
+
+        function toggleRule(id) {
+            const rule = state.rules.find(r => r.id === id);
+            if (rule) {
+                rule.active = rule.active === false ? true : false;
+                saveState(true);
+                renderRulesList();
+            }
+        }
+
+        function removeRule(id) {
+            state.rules = state.rules.filter(r => r.id !== id);
+            saveState(true);
+            renderRulesList();
+        }
+
+        // --- DAILY CHECK-IN ---
+        function selectUrgeLevel(lvl) {
+            selectedUrge = lvl;
+            document.querySelectorAll('.urge-btn').forEach(btn => {
+                const btnLvl = parseInt(btn.dataset.level, 10);
+                if (btnLvl === lvl) {
+                    btn.className = 'urge-btn py-2 rounded-lg bg-emerald-500/20 border border-emerald-500/40 text-xs font-mono text-emerald-400';
+                } else {
+                    btn.className = 'urge-btn py-2 rounded-lg bg-canvas border border-white/10 text-xs font-mono text-muted hover:text-ink';
+                }
+            });
+        }
+
+        function submitDailyCheckIn() {
+            const todayStr = getTodayStr();
+            const note = document.getElementById('checkin-note-input').value.trim();
+
+            // Replace if already checked in today
+            state.checkIns = state.checkIns.filter(c => c.dateStr !== todayStr);
+            state.checkIns.unshift({
+                dateStr: todayStr,
+                timestamp: Date.now(),
+                urge: selectedUrge,
+                note: note || "Checked in clean"
+            });
+
+            saveState(true);
+            document.getElementById('checkin-note-input').value = '';
+            updateCheckInButtonState();
+            renderHeatmap90();
+            renderLogArea();
+            closeModal('checkin-modal');
+        }
+
+        function clearHistoryLogs() {
+            state.resetHistory = [];
+            state.checkIns = [];
+            saveState(true);
+            renderHeatmap90();
+            renderLogArea();
+            updateCheckInButtonState();
+        }
+
+        function updateCheckInButtonState() {
+            const todayStr = getTodayStr();
+            const done = state.checkIns.some(c => c.dateStr === todayStr);
+            const btn = document.getElementById('checkin-header-btn');
+            const label = document.getElementById('checkin-btn-label');
+            if (done) {
+                label.textContent = "Checked In Today";
+                btn.classList.add('bg-emerald-500/20');
+            } else {
+                label.textContent = "Daily Check-In";
+            }
+        }
+
+        // --- MILESTONES & HEATMAP & LOGS ---
+        function renderMilestones(elapsedSec) {
+            const container = document.getElementById('milestones-list');
+            let unlocked = 0;
+
+            container.innerHTML = MILESTONE_TIERS.map(m => {
+                const pct = Math.min(100, (elapsedSec / m.seconds) * 100);
+                const isDone = pct >= 100;
+                if (isDone) unlocked++;
+
+                return `
+                    <div>
+                        <div class="flex items-center justify-between text-xs mb-1">
+                            <span class="${isDone ? 'text-ink font-medium' : 'text-muted'}">${m.label}</span>
+                            <span class="font-mono tabular ${isDone ? 'text-emerald-400 font-semibold' : 'text-muted'}">
+                                ${isDone ? '100%' : pct.toFixed(1) + '%'}
+                            </span>
+                        </div>
+                        <div class="w-full h-1.5 bg-canvas rounded-full overflow-hidden">
+                            <div class="h-full ${isDone ? 'bg-emerald-400' : 'bg-emerald-500/60'} rounded-full transition-all duration-500" style="width: ${pct}%"></div>
+                        </div>
+                    </div>
+                `;
+            }).join('');
+
+            document.getElementById('milestones-summary').textContent = `${unlocked}/${MILESTONE_TIERS.length}`;
+        }
+
+        function renderHeatmap90() {
+            const grid = document.getElementById('heatmap-90');
+            const now = new Date();
+            const startDay = new Date(state.streakStart);
+            startDay.setHours(0, 0, 0, 0);
+
+            const checkInSet = new Set(state.checkIns.map(c => c.dateStr));
+            const resetSet = new Set(state.resetDates);
+
+            let html = '';
+            for (let i = 89; i >= 0; i--) {
+                const d = new Date(now);
+                d.setDate(now.getDate() - i);
+                d.setHours(0, 0, 0, 0);
+                const iso = getTodayStr(d.getTime());
+                const readable = d.toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+
+                let cls = 'bg-white/[0.04]';
+                let tip = `${readable}: Prior`;
+
+                if (resetSet.has(iso)) {
+                    cls = 'bg-rose-500';
+                    tip = `${readable}: Reset logged`;
+                } else if (checkInSet.has(iso)) {
+                    cls = 'bg-emerald-500';
+                    tip = `${readable}: Checked in clean`;
+                } else if (d.getTime() >= startDay.getTime()) {
+                    cls = 'bg-emerald-500/35';
+                    tip = `${readable}: Clean streak day`;
+                }
+
+                html += `<div title="${tip}" class="aspect-square rounded-[3px] ${cls} transition-transform hover:scale-125"></div>`;
+            }
+            grid.innerHTML = html;
+        }
+
+        function switchLogTab(tab) {
+            currentLogTab = tab;
+            const rBtn = document.getElementById('tab-resets-btn');
+            const cBtn = document.getElementById('tab-checkins-btn');
+
+            if (tab === 'resets') {
+                rBtn.className = 'text-xs font-semibold text-ink border-b-2 border-emerald-500 pb-1';
+                cBtn.className = 'text-xs font-medium text-muted hover:text-ink pb-1';
+            } else {
+                cBtn.className = 'text-xs font-semibold text-ink border-b-2 border-emerald-500 pb-1';
+                rBtn.className = 'text-xs font-medium text-muted hover:text-ink pb-1';
+            }
+            renderLogArea();
+        }
+
+        function renderLogArea() {
+            const area = document.getElementById('log-content-area');
+            if (currentLogTab === 'resets') {
+                if (!state.resetHistory || state.resetHistory.length === 0) {
+                    area.innerHTML = `<div class="text-xs text-muted py-3">No resets recorded. Streak intact.</div>`;
+                    return;
+                }
+                area.innerHTML = state.resetHistory.slice(0, 12).map(item => {
+                    const dt = new Date(item.date).toLocaleDateString(undefined, { month: 'short', day: 'numeric' });
+                    return `
+                        <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-canvas border border-white/[0.05] text-xs">
+                            <div class="truncate">
+                                <span class="font-mono text-muted mr-2">${dt}</span>
+                                <span class="text-ink">${escapeHtml(item.rule)}</span>
+                            </div>
+                            <span class="font-mono text-[10px] px-1.5 py-0.5 rounded ${item.completed ? 'bg-emerald-500/10 text-emerald-400' : 'bg-amber-500/10 text-amber-400'} shrink-0">
+                                ${item.completed ? 'SERVED' : 'ACTIVE/LOGGED'}
+                            </span>
+                        </div>
+                    `;
+                }).join('');
+            } else {
+                if (!state.checkIns || state.checkIns.length === 0) {
+                    area.innerHTML = `<div class="text-xs text-muted py-3">No check-in notes yet.</div>`;
+                    return;
+                }
+                area.innerHTML = state.checkIns.slice(0, 12).map(c => `
+                    <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-lg bg-canvas border border-white/[0.05] text-xs">
+                        <div class="truncate">
+                            <span class="font-mono text-muted mr-2">${c.dateStr}</span>
+                            <span class="text-ink">${escapeHtml(c.note)}</span>
+                        </div>
+                        <span class="font-mono text-[10px] text-muted shrink-0">Urge ${c.urge}/5</span>
+                    </div>
+                `).join('');
+            }
+        }
+
+        // --- MOTIVATION & START DATE & BACKUP ---
+        function renderPhrase() {
+            const now = new Date();
+            const dayIdx = Math.floor((now - new Date(now.getFullYear(), 0, 0)) / 86400000);
+            const item = DAILY_PHRASES[(dayIdx + quoteShift) % DAILY_PHRASES.length];
+            document.getElementById('daily-quote').textContent = `"${item.text}"`;
+            document.getElementById('daily-author').textContent = `— ${item.author}`;
+            document.getElementById('header-date-label').textContent = now.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' });
+        }
+
+        function nextQuote() {
+            quoteShift++;
+            renderPhrase();
+        }
+
+        function openEditDateModal() {
+            const d = new Date(state.streakStart);
+            const localStr = new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
+            document.getElementById('start-datetime-picker').value = localStr;
+            openModal('date-modal');
+        }
+
+        function applyStartTimestamp() {
+            const val = document.getElementById('start-datetime-picker').value;
+            const ts = new Date(val).getTime();
+            if (!isNaN(ts) && ts <= Date.now()) {
+                state.streakStart = ts;
+                if (!state.initialGoalStart || ts < state.initialGoalStart) {
+                    state.initialGoalStart = ts;
+                }
+                saveState(true);
+                renderHeatmap90();
+                tick();
+                closeModal('date-modal');
+            } else {
+                showToast("Choose a valid past date/time");
+            }
+        }
+
+        function openTargetDateModal() {
+            const picker = document.getElementById('target-date-picker');
+            if (state.targetDateStr) {
+                picker.value = state.targetDateStr;
+            } else {
+                const y = new Date().getFullYear();
+                picker.value = `${y}-12-25`;
+            }
+            openModal('target-date-modal');
+        }
+
+        function applyTargetDate() {
+            const val = document.getElementById('target-date-picker').value;
+            if (val) {
+                state.targetDateStr = val;
+                saveState(true);
+                tick();
+                closeModal('target-date-modal');
+            }
+        }
+
+        function resetTargetToChristmas() {
+            state.targetDateStr = null;
+            saveState(true);
+            tick();
+            closeModal('target-date-modal');
+        }
+
+        function savePersonalReason() {
+            state.personalReason = document.getElementById('personal-reason-box').value;
+            saveState(false);
+            const tag = document.getElementById('reason-saved-tag');
+            tag.classList.remove('opacity-0');
+            setTimeout(() => tag.classList.add('opacity-0'), 1400);
+        }
+
+        function exportBackupJson() {
+            const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `streak-backup-${getTodayStr()}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast("Backup file downloaded");
+        }
+
+        function importBackupJson(e) {
+            const file = e.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (ev) => {
+                try {
+                    const imported = JSON.parse(ev.target.result);
+                    if (imported && imported.streakStart) {
+                        state = StorageEngine.migrateState(imported);
+                        saveState(true);
+                        renderHeatmap90();
+                        renderLogArea();
+                        updateCheckInButtonState();
+                        tick();
+                        closeModal('backup-modal');
+                    }
+                } catch (err) {
+                    showToast("Invalid backup file");
+                }
+            };
+            reader.readAsText(file);
+        }
+
+        function getBookmarkSyncUrl() {
+            const baseUrl = window.location.href.split('#')[0];
+            const encoded = StorageEngine.encodePayload(state);
+            return `${baseUrl}#data=${encoded}`;
+        }
+
+        function copyBookmarkUrl() {
+            const box = document.getElementById('bookmark-url-box');
+            box.value = getBookmarkSyncUrl();
+            box.select();
+            document.execCommand('copy');
+            showToast("Bookmark sync link copied ✓");
+        }
+
+        function copySyncCode() {
+            const box = document.getElementById('sync-code-box');
+            box.value = StorageEngine.encodePayload(state);
+            box.select();
+            document.execCommand('copy');
+            showToast("Sync code copied ✓");
+        }
+
+        function importRawSyncCode() {
+            const raw = document.getElementById('sync-code-box').value.trim();
+            if (!raw) return;
+            try {
+                const payload = raw.includes('data=') ? raw.split('data=')[1].split('&')[0] : raw;
+                const decoded = StorageEngine.decodePayload(payload);
+                if (decoded && decoded.streakStart) {
+                    state = StorageEngine.migrateState(decoded);
+                    saveState(true);
+                    renderHeatmap90();
+                    renderLogArea();
+                    updateCheckInButtonState();
+                    tick();
+                    closeModal('backup-modal');
+                    showToast("State restored from sync code ✓");
+                } else {
+                    showToast("Invalid sync code");
+                }
+            } catch (e) {
+                showToast("Could not decode sync code");
+            }
+        }
+
+        // Breathing cue text
+        setInterval(() => {
+            const cue = document.getElementById('breathe-cue');
+            if (!cue) return;
+            const phase = (Date.now() % 9000) / 1000;
+            if (phase < 4) cue.textContent = "Inhale slowly (4s)...";
+            else if (phase < 5) cue.textContent = "Hold gently...";
+            else cue.textContent = "Exhale completely (4s)...";
+        }, 400);
+
+        // Modal & Toast helpers
+        function openModal(id) {
+            if (id === 'rules-modal') renderRulesList();
+            if (id === 'urge-modal') document.getElementById('personal-reason-box').value = state.personalReason || '';
+            if (id === 'backup-modal') {
+                StorageEngine.renderDiagnostics();
+                document.getElementById('bookmark-url-box').value = getBookmarkSyncUrl();
+                document.getElementById('sync-code-box').value = StorageEngine.encodePayload(state);
+            }
+            document.getElementById(id).classList.remove('hidden');
+        }
+
+        function closeModal(id) {
+            document.getElementById(id).classList.add('hidden');
+        }
+
+        function showToast(msg) {
+            const t = document.getElementById('toast');
+            document.getElementById('toast-msg').textContent = msg;
+            t.classList.remove('translate-y-16', 'opacity-0');
+            setTimeout(() => t.classList.add('translate-y-16', 'opacity-0'), 2600);
+        }
+
+        function escapeHtml(s) {
+            const d = document.createElement('div');
+            d.textContent = s;
+            return d.innerHTML;
+        }
+
+        window.addEventListener('DOMContentLoaded', async () => {
+            enforceInvisibleTab();
+            lucide.createIcons();
+
+            // Asynchronous check against IndexedDB in case it holds a newer snapshot
+            const idbState = await StorageEngine.loadFromIndexedDB();
+            if (idbState && idbState.streakStart && (idbState.updatedAt || 0) > (state.updatedAt || 0)) {
+                state = StorageEngine.migrateState(idbState);
+                saveState(false);
+            }
+
+            renderPhrase();
+            renderHeatmap90();
+            renderLogArea();
+            updateCheckInButtonState();
+            tick();
+            setInterval(tick, 1000);
+        });
+    </script>
+</body>
+</html>
